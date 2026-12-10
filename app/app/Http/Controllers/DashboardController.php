@@ -5,12 +5,28 @@ namespace App\Http\Controllers;
 use App\Models\Barang;
 use App\Models\BarangKeluar;
 use App\Models\BarangMasuk;
+use App\Models\PermintaanBarang;
 use App\Models\Supplier;
 
 class DashboardController extends Controller
 {
     public function index()
     {
+        $user = auth()->user();
+
+        if ($user->isKaryawan()) {
+            $permintaanSaya = PermintaanBarang::with('barang')
+                ->where('employee_id', $user->id);
+
+            return view('dashboard-karyawan', [
+                'totalBarang' => Barang::count(),
+                'menunggu' => (clone $permintaanSaya)->where('status', 'pending')->count(),
+                'disetujui' => (clone $permintaanSaya)->where('status', 'approved')->count(),
+                'selesai' => (clone $permintaanSaya)->where('status', 'completed')->count(),
+                'permintaanTerbaru' => (clone $permintaanSaya)->latest()->limit(5)->get(),
+            ]);
+        }
+
         return view('dashboard', [
             'totalBarang' => Barang::count(),
             'totalSupplier' => Supplier::count(),

@@ -12,6 +12,7 @@ class KategoriController extends Controller
 
     public function index()
     {
+        abort_unless(auth()->user()->canManageInventory(), 403);
         $kategoris = Kategori::withCount('barang')->orderBy('name')->paginate(10);
         return view('categories.index', compact('kategoris'));
     }

@@ -12,6 +12,7 @@ class RiwayatController extends Controller
 {
     public function index(Request $request)
     {
+        abort_unless($request->user()->canManageInventory(), 403);
         $filters = $this->validateFilters($request);
         $movements = $this->filteredMovements($filters);
 
@@ -20,6 +21,7 @@ class RiwayatController extends Controller
 
     public function export(Request $request): StreamedResponse
     {
+        abort_unless($request->user()->canManageInventory(), 403);
         $filters = $this->validateFilters($request);
         $movements = $this->filteredMovements($filters);
 

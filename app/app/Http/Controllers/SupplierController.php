@@ -12,6 +12,7 @@ class SupplierController extends Controller
 
     public function index()
     {
+        abort_unless(auth()->user()->canManageInventory(), 403);
         $suppliers = Supplier::withCount('barangMasuk')->orderBy('name')->paginate(10);
         return view('suppliers.index', compact('suppliers'));
     }

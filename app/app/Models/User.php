@@ -27,6 +27,26 @@ class User extends Authenticatable
         return $this->role === 'admin';
     }
 
+    public function isPetugas(): bool
+    {
+        return $this->role === 'petugas_gudang';
+    }
+
+    public function isKaryawan(): bool
+    {
+        return $this->role === 'karyawan';
+    }
+
+    public function canManageInventory(): bool
+    {
+        return $this->isAdmin() || $this->isPetugas();
+    }
+
+    public function permintaanBarang()
+    {
+        return $this->hasMany(PermintaanBarang::class, 'employee_id');
+    }
+
     public function barangMasuk()
     {
         return $this->hasMany(BarangMasuk::class);

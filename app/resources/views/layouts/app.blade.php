@@ -10,15 +10,24 @@
 <header class="topbar">
     <a class="brand" href="{{ route('dashboard') }}"><span class="brand-mark">I</span><span>Inventaris<span class="brand-sub">Pengelolaan Barang</span></span></a>
     <nav class="nav-links">
-        <a href="{{ route('dashboard') }}">Dashboard</a>
-        <a href="{{ route('barang.index') }}">Barang</a>
-        <a href="{{ route('kategori.index') }}">Kategori</a>
-        <a href="{{ route('supplier.index') }}">Supplier</a>
-        <a href="{{ route('transaksi.masuk') }}">Barang Masuk</a>
-        <a href="{{ route('transaksi.keluar') }}">Barang Keluar</a>
-        <a href="{{ route('riwayat.index') }}">Riwayat</a>
+        @if(auth()->user()->isKaryawan())
+            <a href="{{ route('dashboard') }}">Dashboard</a>
+            <a href="{{ route('barang.index') }}">Lihat Stok Barang</a>
+            <a href="{{ route('permintaan.create') }}">Ajukan Permintaan</a>
+            <a href="{{ route('permintaan.index') }}">Permintaan Saya</a>
+        @else
+            <a href="{{ route('dashboard') }}">Dashboard</a>
+            <a href="{{ route('barang.index') }}">Barang</a>
+            <a href="{{ route('kategori.index') }}">Kategori</a>
+            <a href="{{ route('supplier.index') }}">Supplier</a>
+            <a href="{{ route('transaksi.masuk') }}">Barang Masuk</a>
+            <a href="{{ route('transaksi.keluar') }}">Barang Keluar</a>
+            <a href="{{ route('riwayat.index') }}">Riwayat</a>
+            <a href="{{ route('permintaan.index') }}">Persetujuan</a>
+            @if(auth()->user()->isAdmin())<a href="{{ route('karyawan.index') }}">Karyawan</a>@endif
+        @endif
     </nav>
-    <div class="user-area"><span>{{ auth()->user()->name }} · {{ auth()->user()->role === 'admin' ? 'Admin' : 'Petugas' }}</span><form method="POST" action="{{ route('logout') }}">@csrf<button class="btn btn-outline btn-small">Keluar</button></form></div>
+    <div class="user-area"><span>{{ auth()->user()->name }} · {{ auth()->user()->role === 'admin' ? 'Admin' : (auth()->user()->role === 'karyawan' ? 'Karyawan' : 'Petugas Gudang') }}</span><form method="POST" action="{{ route('logout') }}">@csrf<button class="btn btn-outline btn-small">Keluar</button></form></div>
 </header>
 @endif
 <main class="container {{ auth()->check() ? '' : 'auth-container' }}">

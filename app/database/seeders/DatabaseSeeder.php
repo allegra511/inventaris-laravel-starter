@@ -19,6 +19,9 @@ class DatabaseSeeder extends Seeder
         User::updateOrCreate(['email' => 'gudang@inventaris.test'], [
             'name' => 'Petugas Gudang Demo', 'password' => Hash::make('password'), 'role' => 'petugas_gudang',
         ]);
+        User::updateOrCreate(['email' => 'karyawan@inventaris.test'], [
+            'name' => 'Karyawan Demo', 'password' => Hash::make('password'), 'role' => 'karyawan',
+        ]);
 
         $elektronik = Kategori::firstOrCreate(['name' => 'Elektronik'], ['description' => 'Perangkat elektronik dan komputer']);
         $atk = Kategori::firstOrCreate(['name' => 'ATK'], ['description' => 'Alat tulis kantor']);

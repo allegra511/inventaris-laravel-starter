@@ -22,3 +22,15 @@ File yang diperbarui:
 - `docs/PROJECT_SPEC.md`
 
 Diagram diselaraskan dengan file route, controller, model, service, migration, dan seeder dalam starter project. Diagram menggambarkan rancangan kode yang tersedia, bukan bukti bahwa seluruh fitur telah lulus pengujian runtime.
+
+
+## Fitur Karyawan dan Persetujuan Permintaan
+
+Sistem mendukung tiga role: Admin, Petugas Gudang, dan Karyawan. Admin dapat mengelola akun Karyawan. Karyawan dapat mengajukan permintaan barang dan memantau statusnya. Admin/Petugas Gudang dapat menyetujui atau menolak permintaan, kemudian mengonfirmasi penyerahan. Stok hanya berkurang setelah penyerahan dikonfirmasi.
+
+Akun demo lokal setelah menjalankan seeder:
+- Admin: `admin@inventaris.test` / `password`
+- Petugas Gudang: `gudang@inventaris.test` / `password`
+- Karyawan: `karyawan@inventaris.test` / `password`
+
+Untuk menerapkan perubahan database pada instalasi yang sudah ada, jalankan `docker compose exec app php artisan migrate --seed`. Jangan gunakan `migrate:fresh` jika database berisi data yang ingin dipertahankan. Detail alur ada di `FITUR-KARYAWAN-APPROVAL.md`.

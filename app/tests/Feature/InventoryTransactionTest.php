@@ -111,6 +111,52 @@ class InventoryTransactionTest extends TestCase
         $this->assertSame(11, $barang->fresh()->jumlahRestockDisarankan());
     }
 
+    public function test_karyawan_dapat_mengajukan_permintaan_tanpa_mengurangi_stok(): void
+    {
+        [, $barang] = $this->buatDataDasar();
+        $karyawan = User::create(['name' => 'Karyawan', 'email' => 'karyawan@test.test', 'password' => 'password', 'role' => 'karyawan']);
+
+        $response = $this->actingAs($karyawan)->post(route('permintaan.store'), [
+            'item_id' => $barang->id, 'quantity' => 2, 'reason' => 'Keperluan divisi',
+        ]);
+
+        $response->assertRedirect(route('permintaan.index'));
+        $this->assertDatabaseHas('stock_requests', ['employee_id' => $karyawan->id, 'quantity' => 2, 'status' => 'pending']);
+        $this->assertDatabaseHas('items', ['id' => $barang->id, 'stock' => 10]);
+        $this->assertDatabaseCount('stock_outs', 0);
+    }
+
+    public function test_persetujuan_tidak_mengurangi_stok_sampai_barang_diserahkan(): void
+    {
+        [, $barang] = $this->buatDataDasar();
+        $karyawan = User::create(['name' => 'Karyawan', 'email' => 'karyawan2@test.test', 'password' => 'password', 'role' => 'karyawan']);
+        $petugas = User::create(['name' => 'Petugas', 'email' => 'petugas@test.test', 'password' => 'password', 'role' => 'petugas_gudang']);
+        $permintaan = \App\Models\PermintaanBarang::create([
+            'item_id' => $barang->id, 'employee_id' => $karyawan->id, 'quantity' => 3,
+            'reason' => 'Keperluan kantor', 'status' => 'pending',
+        ]);
+
+        $this->actingAs($petugas)->patch(route('permintaan.approve', $permintaan))->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('items', ['id' => $barang->id, 'stock' => 10]);
+        $this->assertDatabaseHas('stock_requests', ['id' => $permintaan->id, 'status' => 'approved']);
+
+        $this->patch(route('permintaan.handover', $permintaan))->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('items', ['id' => $barang->id, 'stock' => 7]);
+        $this->assertDatabaseHas('stock_requests', ['id' => $permintaan->id, 'status' => 'completed']);
+        $this->assertDatabaseHas('stock_outs', ['stock_request_id' => $permintaan->id, 'quantity' => 3]);
+    }
+
+    public function test_karyawan_tidak_dapat_mencatat_barang_keluar_langsung(): void
+    {
+        [, $barang] = $this->buatDataDasar();
+        $karyawan = User::create(['name' => 'Karyawan', 'email' => 'karyawan3@test.test', 'password' => 'password', 'role' => 'karyawan']);
+
+        $this->actingAs($karyawan)->post(route('transaksi.keluar.store'), [
+            'item_id' => $barang->id, 'quantity' => 1, 'date' => now()->toDateString(), 'note' => 'Tidak diizinkan',
+        ])->assertForbidden();
+        $this->assertDatabaseHas('items', ['id' => $barang->id, 'stock' => 10]);
+    }
+
     private function buatDataDasar(): array
     {
         $user = User::create([

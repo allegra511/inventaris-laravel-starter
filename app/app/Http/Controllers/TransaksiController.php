@@ -12,6 +12,7 @@ class TransaksiController extends Controller
 {
     public function formMasuk(Request $request)
     {
+        abort_unless($request->user()->canManageInventory(), 403);
         $barangTerpilih = Barang::find($request->integer('item_id'));
         $jumlahDefault = $request->filled('quantity')
             ? max(1, $request->integer('quantity'))
@@ -28,6 +29,7 @@ class TransaksiController extends Controller
 
     public function simpanMasuk(Request $request)
     {
+        abort_unless($request->user()->canManageInventory(), 403);
         $data = $request->validate([
             'item_id' => ['required', 'exists:items,id'],
             'supplier_id' => ['required', 'exists:suppliers,id'],
@@ -50,6 +52,7 @@ class TransaksiController extends Controller
 
     public function formKeluar()
     {
+        abort_unless(auth()->user()->canManageInventory(), 403);
         return view('transactions.form', [
             'type' => 'keluar',
             'barangs' => Barang::orderBy('name')->get(),
@@ -61,6 +64,7 @@ class TransaksiController extends Controller
 
     public function simpanKeluar(Request $request)
     {
+        abort_unless($request->user()->canManageInventory(), 403);
         $data = $request->validate([
             'item_id' => ['required', 'exists:items,id'],
             'quantity' => ['required', 'integer', 'min:1'],
