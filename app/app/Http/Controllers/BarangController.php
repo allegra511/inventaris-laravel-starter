@@ -30,11 +30,20 @@ class BarangController extends Controller
     }
 
     public function create()
-    {
-        $this->adminOnly();
-        $kategoris = Kategori::orderBy('name')->get();
-        return view('items.form', compact('kategoris'));
-    }
+{
+    $this->adminOnly();
+
+    $kategoris = Kategori::orderBy('name')->get();
+
+    $units = Barang::query()
+        ->whereNotNull('unit')
+        ->where('unit', '!=', '')
+        ->distinct()
+        ->orderBy('unit')
+        ->pluck('unit');
+
+    return view('items.form', compact('kategoris', 'units'));
+}
 
     public function store(Request $request)
     {
@@ -65,11 +74,20 @@ class BarangController extends Controller
     }
 
     public function edit(Barang $barang)
-    {
-        $this->adminOnly();
-        $kategoris = Kategori::orderBy('name')->get();
-        return view('items.form', compact('barang', 'kategoris'));
-    }
+{
+    $this->adminOnly();
+
+    $kategoris = Kategori::orderBy('name')->get();
+
+    $units = Barang::query()
+        ->whereNotNull('unit')
+        ->where('unit', '!=', '')
+        ->distinct()
+        ->orderBy('unit')
+        ->pluck('unit');
+
+    return view('items.form', compact('barang', 'kategoris', 'units'));
+}
 
     public function update(Request $request, Barang $barang)
     {
